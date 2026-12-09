@@ -3,5 +3,6 @@ playwright-report/
 test-results/
 reports/
 .auth/
+.playwright-mcp/
 demo-app/data/db.json
 .DS_Store

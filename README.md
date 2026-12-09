@@ -108,6 +108,34 @@ Run both suites:
 npm test
 ```
 
+## AI QA agent layer
+
+An AI agent explores the same demo app in a real browser through Playwright
+MCP (`@playwright/mcp`, configured in `opencode.json`) and runs the API
+collection through the Postman CLI. It looks for what the scripted suites do
+not cover — edge cases, odd states, double actions — and re-verifies every
+finding a second time before reporting it. Then it goes further: it **writes
+Playwright test scripts itself**. After exploring, it turns what it found
+into real spec files under `e2e/ai-generated/` (TypeScript, reusing the
+`LoginPage`/`TodoPage` page objects), runs them with
+`npx playwright test e2e/ai-generated/`, fixes the scripts until they pass,
+and the run script re-runs them a second time, clean, with no agent
+involved — a spec only counts once it passes that clean re-run. Say
+"test this website" and the agent prepares the test cases and does the work;
+you do not write the tests. One honest split: MCP is the agent's hands and
+eyes in the browser (explore + verify); writing the spec files is the
+agent's separate file-writing capability — MCP itself does not write files.
+The deterministic suites above stay the ground truth; the agent is the
+explorer and the script-writer, not a replacement. Full loop and rules:
+`AI-QA-AGENT.md`.
+
+```bash
+bash scripts/run-ai-qa.sh
+# deterministic baseline -> Postman CLI -> agent exploration
+# -> agent writes specs -> clean re-run of generated specs
+# report lands in reports/ai-qa-<date>.md
+```
+
 ## Continuous integration
 
 `.github/workflows/qa.yml` runs two independent jobs on every push:
